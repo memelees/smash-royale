@@ -1,0 +1,16 @@
+name: It works
+description: Tell us about a computer Smash Royale runs on. Windows PCs especially!
+title: "Works on: "
+body:
+  - type: input
+    id: computer
+    attributes:
+      label: Computer and graphics card
+      placeholder: "Example: Windows 11, Ryzen 5 5600, Radeon RX 6600"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: How does it run?
+      description: Smooth with 32 fighters? Anything odd on the screen? How long did setup take?

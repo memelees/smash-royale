@@ -1,0 +1,31 @@
+name: Something went wrong
+description: Setup stopped, the game doesn't open, or something in it is broken
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What were you doing, and what did you see? Copy the message if there was one.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Which computer?
+      options:
+        - Windows 11
+        - Windows 10
+        - Mac
+        - Something else (say which above)
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report
+      description: >-
+        Open Smash Royale Setup again, click "Save problem report…", then drag the ZIP file in here.
+        It has logs and computer details, but no game files.
+  - type: markdown
+    attributes:
+      value: Please don't attach disc images or game files, and don't ask where to find them.

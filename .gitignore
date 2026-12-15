@@ -1,0 +1,20 @@
+build/
+__pycache__/
+*.pyc
+.DS_Store
+HANDOFF.md
+
+# Game discs and anything read from them stay on your own computer.
+*.iso
+*.gcm
+*.rvz
+*.gcz
+*.ciso
+*.wia
+*.wbfs
+*.tgc
+*.7z
+*.dat
+*.usd
+*.szs
+*.b3t

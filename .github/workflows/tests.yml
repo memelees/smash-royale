@@ -1,0 +1,58 @@
+name: Tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: brew install sevenzip
+      - run: python -m unittest discover -s tools/melee3d -p 'test_*.py'
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The tests that compile C are for the engine's shared code; the Mac runs those.
+      - name: Setup, discs, launcher and updates
+        shell: pwsh
+        run: |
+          cd tools/melee3d
+          python -m unittest discover -p 'test_player_*.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest test_prepare_akaneia test_sunshine
+          exit $LASTEXITCODE
+      - name: Get the pinned Inno Setup
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe'
+          $download = "$env:RUNNER_TEMP/inno.exe"
+          Invoke-WebRequest $url -OutFile $download
+          if ((Get-FileHash $download -Algorithm SHA256).Hash.ToLower() -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') { throw 'Inno Setup is not the pinned file' }
+          $compiler = "$env:RUNNER_TEMP/Inno"
+          $process = Start-Process $download -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',"/DIR=$compiler") -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Inno Setup could not be installed' }
+          "INNO_COMPILER=$compiler/ISCC.exe" >> $env:GITHUB_ENV
+      - name: Install, update and uninstall
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat"
+          python tools\melee3d\check_windows_setup.py --iscc "%INNO_COMPILER%" --report build\windows-installer-check.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-installer-check
+          path: build/windows-installer-check.json
