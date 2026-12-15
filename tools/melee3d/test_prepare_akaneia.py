@@ -63,7 +63,7 @@ class DownloadTests(unittest.TestCase):
             folder.mkdir()
             (folder / (prepare_akaneia.ARCHIVE + '.part')).write_bytes(before)
         with patch.multiple(prepare_akaneia, ASSET_URL=server.url, ARCHIVE_SIZE=len(DATA), ARCHIVE_SHA256=sha), \
-                patch('prepare_akaneia.time.sleep'), patch('prepare_akaneia.sys.platform', 'darwin'), patch('builtins.print'):
+                patch('prepare_akaneia.time.sleep'), patch('builtins.print'):
             try:
                 path = prepare_akaneia.download(folder, seen.append)
                 self.assertEqual(path.read_bytes(), DATA)
