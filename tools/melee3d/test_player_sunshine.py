@@ -1,5 +1,5 @@
 from pathlib import Path
-import shutil, struct, subprocess, tempfile, unittest
+import os, shutil, struct, subprocess, tempfile, unittest
 from unittest.mock import patch
 from native_compatibility import ROOT
 from player_sunshine import MAPS,FILES,GATES,register,verify,configure,convert_map,bank_identity,promote
@@ -51,7 +51,9 @@ class SunshineRegistryTests(unittest.TestCase):
 int main(){for(int i=0;i<6;i++)assert(m3d_stage_sunshine_kill_depth(i)==(i==5?220.f:85.f));int order[]={0,3,4,5,1,2};for(unsigned mask=1;mask<64;mask+=2)for(int p=0;p<6;p++)for(int dir=-1;dir<=1;dir+=2){int expected=p;for(int n=0;n<6;n++){expected=(expected+(dir>0?1:5))%6;if(mask&(1u<<order[expected]))break;}assert(m3d_stage_choice_next_mask(order[p],dir,mask)==order[expected]);}assert(m3d_stage_choice_id(1)==9);assert(m3d_stage_choice_id(2)==4);assert(m3d_stage_choice_id(3)==32);assert(m3d_stage_choice_id(4)==32);assert(m3d_stage_choice_id(5)==32);}'''
   with tempfile.TemporaryDirectory()as td:
    source=Path(td)/'check.c';source.write_text(code);binary=Path(td)/'check'
-   subprocess.run(['cc','-fsanitize=address,undefined','-I'+str(ROOT/'native/mac'),str(source),'-o',str(binary)],check=True);subprocess.run([str(binary)],check=True)
+   # GitHub's Windows machines have MinGW, whose compiler comes without the memory checkers.
+   checkers=[] if os.name=='nt' else ['-fsanitize=address,undefined']
+   subprocess.run(['cc',*checkers,'-I'+str(ROOT/'native/mac'),str(source),'-o',str(binary)],check=True);subprocess.run([str(binary)],check=True)
  def test_fresh_import_maps_survive_atomic_install_rename_and_use_saved_photos(self):
   with tempfile.TemporaryDirectory()as td:
    root=Path(td);stage=root/'staged';(stage/'sunshine').mkdir(parents=True);contracts={}
